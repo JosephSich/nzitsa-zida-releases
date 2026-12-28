@@ -1,0 +1,43 @@
+name: Publish Zida preview
+
+on:
+  push:
+    branches:
+      - release-staging-v*
+    paths:
+      - 'payload/**'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify installer assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd payload
+          sha256sum --check SHA256SUMS.txt
+          test "$(find . -maxdepth 1 -name '*.msi' | wc -l)" -eq 1
+          test "$(find . -maxdepth 1 -name '*.zip' | wc -l)" -eq 1
+      - name: Publish public preview release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME#release-staging-}"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          assets=(payload/*.msi payload/*.zip payload/SHA256SUMS.txt)
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "${assets[@]}" --clobber
+          else
+            gh release create "$tag" "${assets[@]}" \
+              --target main \
+              --prerelease \
+              --title "Nzitsa Zida $tag preview (unsigned)" \
+              --notes 'Windows preview of Nzitsa Zida. This installer is unsigned, so Windows may show a publisher warning. Verify SHA256SUMS.txt before installation.'
+          fi
