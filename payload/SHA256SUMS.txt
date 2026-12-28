@@ -1,0 +1,2 @@
+ffd9b24041c842d11e6106300dd2678269cc0618f59d2468e884700cf11cf6f8  nzitsa-zida-0.1.0-windows-x64-portable.zip
+bd1583067b4419d3f71abf359edf70c417b4fd8d2052a583a6cfa9c33fa17a04  nzitsa-zida-0.1.0-windows-x64.msi
