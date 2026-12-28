@@ -6,6 +6,7 @@ on:
       - release-staging-v*
     paths:
       - 'payload/**'
+      - '.github/workflows/publish-preview.yml'
 
 permissions:
   contents: write
